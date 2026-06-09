@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>متجر الشحن الذكي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0A0A0A;--card:#141414;--card2:#1C1C1E;--red:#FF3B30;--text:#FFFFFF;--muted:#8E8E93;--border:#2A2A2E;--green:#30D158;--blue:#0A84FF}
+body{background:var(--bg);color:var(--text);padding-bottom:90px;overflow-x:hidden}
+.container{max-width:480px;margin:0 auto;padding:16px}
+.header{display:flex;justify-content:space-between;align-items:center;padding:16px 0;position:sticky;top:0;background:rgba(10,10,10,.9);backdrop-filter:blur(12px);z-index:50;border-bottom:1px solid var(--border)}
+.logo{font-size:20px;font-weight:900;color:var(--red);display:flex;gap:8px;align-items:center}
+.status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);background:var(--card);padding:6px 10px;border-radius:20px;border:1px solid var(--border)}
+.status.dot{width:8px;height:8px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.hero{background:linear-gradient(135deg,#FF3B30 0%,#FF6B5B 100%);padding:24px 20px;border-radius:20px;margin:16px 0;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-50%;right:-20%;width:200px;height:200px;background:rgba(255,255,255,.1);border-radius:50%}
+.hero h1{font-size:20px;font-weight:800;margin-bottom:6px;position:relative}
+.hero p{font-size:13px;opacity:.95;position:relative}
+.section-title{font-size:16px;font-weight:800;margin:20px 0 12px;display:flex;align-items:center;gap:8px;color:var(--text)}
+.games-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.game-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;text-align:center;cursor:pointer;transition:all.2s;position:relative;overflow:hidden}
+.game-card:hover{border-color:var(--red);transform:translateY(-2px)}
+.game-card:active{transform:scale(.97)}
+.game-card img{width:60px;height:60px;border-radius:12px;object-fit:cover;background:#222;margin-bottom:8px}
+.game-card h3{font-size:13px;font-weight:700;line-height:1.3}
+.game-card.count{position:absolute;top:8px;left:8px;background:var(--red);color:#fff;font-size:10px;padding:2px 6px;border-radius:6px;font-weight:700}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(20,20,20,.95);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 0 12px;max-width:480px;margin:0 auto;z-index:100}
+.nav-item{width:25%;display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:10px;font-weight:700;cursor:pointer;padding:6px;transition:.2s;position:relative}
+.nav-item.active{color:var(--red)}
+.nav-item.active::before{content:'';position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:24px;height:3px;background:var(--red);border-radius:0 0 3px 3px}
+.nav-item i{font-size:20px;margin-bottom:4px}
+.page{display:none;animation:fade.3s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.loader{text-align:center;padding:40px 20px;color:var(--muted)}
+.loader i{font-size:28px;color:var(--red);animation:spin 1s linear infinite;margin-bottom:10px}
+.loader p{font-size:13px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty i{font-size:48px;opacity:.3;margin-bottom:12px}
+.empty h3{font-size:15px;margin-bottom:6px;color:var(--text)}
+.empty p{font-size:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px}
+.stat-card{text-align:center;padding:20px;background:linear-gradient(135deg,var(--card),var(--card2));border:1px solid var(--border)}
+.stat-card p{color:var(--muted);font-size:12px;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.stat-card h2{font-size:28px;color:var(--red);font-weight:900;font-family:system-ui}
+.list-item{display:flex;justify-content:space-between;align-items:center;padding:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:10px;cursor:pointer;transition:.15s}
+.list-item:active{background:var(--card2);transform:scale(.99)}
+.list-item.left{display:flex;align-items:center;gap:12px;font-weight:600;font-size:14px}
+.list-item.left i{width:24px;text-align:center;font-size:18px}
+.list-item.right{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:6px}
+.packages-grid{display:grid;gap:10px;margin-top:12px}
+.pkg{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;transition:.15s}
+.pkg:hover{border-color:#444}
+.pkg:active{background:var(--card2);transform:scale(.99)}
+.pkg-info h4{font-size:14px;font-weight:700;margin-bottom:3px}
+.pkg-info p{font-size:11px;color:var(--muted)}
+.price{background:var(--red);color:#fff;padding:6px 12px;border-radius:8px;font-weight:800;font-size:13px;min-width:70px;text-align:center}
+.back{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);padding:8px 14px;border-radius:10px;margin-bottom:14px;cursor:pointer;font-weight:700;font-size:13px;transition:.15s}
+.back:active{background:var(--card2)}
+.footer{margin-top:40px;text-align:center;padding:20px 0;border-top:1px solid var(--border)}
+.footer p{color:var(--muted);font-size:11px;margin-bottom:10px}
+.social{display:flex;justify-content:center;gap:20px}
+.social a{color:var(--muted);font-size:22px;transition:.2s}
+.social a:hover{color:var(--text)}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#1C1C1E;color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;font-size:13px;display:none;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.5);border:1px solid var(--border);max-width:90%;text-align:center}
+.toast.success{background:var(--green);color:#000}
+.toast.error{background:var(--red)}
+input,select,textarea{width:100%;background:#0C0C0C;border:1px solid var(--border);color:var(--text);padding:12px 14px;border-radius:10px;font-size:14px;margin-top:6px;font-family:'Cairo',sans-serif;transition:.2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);background:#111}
+label{font-size:12px;color:var(--muted);font-weight:600;margin-top:12px;display:block}
+.btn{width:100%;background:var(--red);color:#fff;border:none;padding:14px;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;margin-top:16px;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(.98);opacity:.9}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.secondary{background:var(--card);border:1px solid var(--border);color:var(--text)}
+.order-card{border-right:3px solid var(--red)}
+.order-header{display:flex;justify-content:space-between;align-items:start;margin-bottom:10px}
+.order-title{font-weight:800;font-size:14px}
+.order-price{font-weight:800;color:var(--red)}
+.order-meta{font-size:11px;color:var(--muted);line-height:1.5}
+.order-status{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-size:11px;font-weight:700;padding:4px 8px;border-radius:6px;background:rgba(255,59,48,.15);color:var(--red)}
+.search-box{position:relative;margin-bottom:16px}
+.search-box input{padding-right:40px;background:var(--card);border:1px solid var(--border)}
+.search-box i{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.badge{display:inline-block;background:var(--blue);color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;font-weight:700;margin-right:4px}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="container">
+    <div class="header">
+        <div class="logo"><i class="fas fa-bolt"></i> متجر الشحن الذكي</div>
+        <div class="status"><span class="dot"></span><span id="apiStatus">متصل</span></div>
+    </div>
+
+    <div class="page active" id="home">
+        <div class="hero">
+            <h1>شحن فوري عبر متجر الشحن الذكي</h1>
+            <p>أكثر من 100 لعبة وبطاقة رقمية • تسليم آلي</p>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="ابحث عن لعبة...">
+            <i class="fas fa-search"></i>
+        </div>
+
+        <div class="section-title"><i class="fas fa-fire" style="color:var(--red)"></i> الألعاب الأكثر طلباً</div>
+        <div class="loader" id="gamesLoader"><i class="fas fa-spinner"></i><p>جاري الاتصال...</p></div>
+        <div class="games-grid" id="gamesGrid"></div>
+        <div class="empty" id="gamesEmpty" style="display:none">
+            <i class="fas fa-wifi"></i>
+            <h3>تعذر الاتصال</h3>
+            <p>تأكد من رفع الموقع على استضافة حقيقية</p>
+            <button class="btn secondary" style="margin-top:16px;max-width:200px;margin-inline:auto" onclick="loadGames()"><i class="fas fa-rotate"></i> إعادة المحاولة</button>
+        </div>
+    </div>
+
+    <div class="page" id="packages">
+        <div class="back" onclick="showPage('home')"><i class="fas fa-arrow-right"></i> العودة</div>
+        <div class="section-title" id="pkgTitle"><i class="fas fa-boxes-stacked"></i> الباقات</div>
+        <div class="loader" id="pkgLoader"><i class="fas fa-spinner"></i><p>جاري تحميل الباقات...</p></div>
+        <div class="packages-grid" id="pkgGrid"></div>
+        <div class="empty" id="pkgEmpty" style="display:none">
+            <i class="fas fa-box-open"></i>
+            <h3>لا توجد باقات</h3>
+            <p>هذه اللعبة غير متوفرة حالياً</p>
+        </div>
+    </div>
+
+    <div class="page" id="order">
+        <div class="back" onclick="showPage('packages')"><i class="fas fa-arrow-right"></i> العودة</div>
+        <div class="section-title"><i class="fas fa-cart-shopping"></i> إتمام الطلب</div>
+        <div class="card">
+            <div id="orderSummary" style="background:var(--card2);padding:12px;border-radius:10px;margin-bottom:16px;border:1px dashed var(--border)"></div>
+
+            <label>معرف اللاعب / ID *</label>
+            <input id="playerId" placeholder="مثال: 5123456789" inputmode="numeric">
+
+            <label>البريد الإلكتروني (اختياري)</label>
+            <input id="playerEmail" type="email" placeholder="للتواصل عند الحاجة">
+
+            <label>طريقة الدفع *</label>
+            <select id="payMethod">
+                <option value="shamcash">شام كاش</option>
+                <option value="usdt">USDT TRC20</option>
+                <option value="syriatel">سيريتيل كاش</option>
+                <option value="bemo">بيمو</option>
+            </select>
+
+            <label>ملاحظات (اختياري)</label>
+            <textarea id="notes" rows="2" placeholder="أي تفاصيل إضافية..."></textarea>
+
+            <button class="btn" id="submitBtn" onclick="submitOrder()">
+                <i class="fas fa-paper-plane"></i> إرسال الطلب الآن
+            </button>
+            <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:10px">سيتم التواصل معك عبر واتساب خلال دقائق</p>
+        </div>
+    </div>
+
+    <div class="page" id="orders">
+        <div class="section-title"><i class="fas fa-clipboard-list"></i> طلباتي</div>
+        <div id="ordersList"></div>
+        <div class="empty" id="ordersEmpty">
+            <i class="fas fa-receipt"></i>
+            <h3>لا توجد طلبات</h3>
+            <p>طلباتك ستظهر هنا بعد الإرسال</p>
+            <button class="btn" style="margin-top:16px;max-width:200px;margin-inline:auto" onclick="showPage('home',document.querySelector('.nav-item'))"><i class="fas fa-store"></i> تصفح المتجر</button>
+        </div>
+    </div>
+
+    <div class="page" id="wallet">
+        <div class="section-title"><i class="fas fa-wallet"></i> المحفظة</div>
+        <div class="card stat-card">
+            <p>الرصيد المتاح</p>
+            <h2 id="balance">0.00 $</h2>
+            <p style="margin-top:8px;font-size:11px">رصيد تجريبي - الشحن عبر الواتساب</p>
+        </div>
+
+        <div class="section-title"><i class="fas fa-plus"></i> شحن الرصيد</div>
+        <div class="list-item" onclick="openWhatsApp('شحن شام كاش')">
+            <div class="left"><i class="fas fa-money-bill-wave" style="color:var(--green)"></i> شام كاش</div>
+            <div class="right">فوري <i class="fas fa-chevron-left"></i></div>
+        </div>
+        <div class="list-item" onclick="openWhatsApp('شحن USDT')">
+            <div class="left"><i class="fab fa-bitcoin" style="color:#F7931A"></i> USDT TRC20</div>
+            <div class="right">TRC20 <i class="fas fa-chevron-left"></i></div>
+        </div>
+        <div class="list-item" onclick="openWhatsApp('شحن سيريتيل كاش')">
+            <div class="left"><i class="fas fa-mobile-screen" style="color:var(--red)"></i> سيريتيل كاش</div>
+            <div class="right">سوري <i class="fas fa-chevron-left"></i></div>
+        </div>
+    </div>
+
+    <div class="page" id="contact">
+        <div class="section-title"><i class="fas fa-headset"></i> الدعم الفني</div>
+        <div class="card" style="text-align:center;padding:24px;background:linear-gradient(135deg,rgba(48,209,88,.1),rgba(48,209,88,.05));border-color:rgba(48,209,88,.3)">
+            <i class="fab fa-whatsapp" style="font-size:40px;color:var(--green);margin-bottom:12px"></i>
+            <h3 style="margin-bottom:6px">دعم 24/7 عبر واتساب</h3>
+            <p style="color:var(--muted);font-size:13px;margin-bottom:16px">رد خلال أقل من 5 دقائق</p>
+            <button class="btn" style="background:var(--green);color:#000" onclick="openWhatsApp('مرحبا، أحتاج مساعدة')">
+                <i class="fab fa-whatsapp"></i> فتح واتساب الآن
+            </button>
+        </div>
+
+        <div class="list-item" onclick="window.open('https://wa.me/963949638564','_blank')">
+            <div class="left"><i class="fab fa-whatsapp" style="color:var(--green)"></i> 0949638564</div>
+            <div class="right">اضغط للنسخ</div>
+        </div>
+        <div class="list-item" onclick="window.location.href='mailto:anashamoe016@gmail.com'">
+            <div class="left"><i class="fas fa-envelope" style="color:var(--blue)"></i> anashamoe016@gmail.com</div>
+            <div class="right"><i class="fas fa-external-link-alt"></i></div>
+        </div>
+        <div class="list-item" onclick="window.open('https://whatsapp.com/channel/0029Vb8M7smInlqOHLDKAO2K','_blank')">
+            <div class="left"><i class="fas fa-bullhorn" style="color:var(--red)"></i> قناة العروض</div>
+            <div class="right"><span class="badge">جديد</span> <i class="fas fa-chevron-left"></i></div>
+        </div>
+        <div class="list-item" onclick="window.open('https://t.me/anashamwe','_blank')">
+            <div class="left"><i class="fab fa-telegram" style="color:#229ED9"></i> قناة تلجرام</div>
+            <div class="right"><i class="fas fa-chevron-left"></i></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2026 متجر الشحن الذكي • جميع الحقوق محفوظة</p>
+        <div class="social">
+            <a href="https://whatsapp.com/channel/0029Vb8M7smInlqOHLDKAO2K" target="_blank"><i class="fab fa-whatsapp"></i></a>
+            <a href="https://t.me/anashamwe" target="_blank"><i class="fab fa-telegram"></i></a>
+            <a href="mailto:anashamoe016@gmail.com"><i class="fas fa-envelope"></i></a>
+        </div>
+    </div>
+</div>
+
+<div class="bottom-nav">
+    <div class="nav-item active" onclick="showPage('home',this)"><i class="fas fa-house"></i><span>الرئيسية</span></div>
+    <div class="nav-item" onclick="showPage('orders',this)"><i class="fas fa-receipt"></i><span>طلباتي</span></div>
+    <div class="nav-item" onclick="showPage('wallet',this)"><i class="fas fa-wallet"></i><span>محفظتي</span></div>
+    <div class="nav-item" onclick="showPage('contact',this)"><i class="fas fa-headset"></i><span>تواصل</span></div>
+</div>
+
+<script>
+const CONFIG = {
+    apiBase: 'https://api.syristore.com',
+    apiToken: 'd7b6DtPCk6MqkMZKNrUvekw0NzhsMkpBWWVNamM5K202SFlUMWc9PQ==',
+    whatsapp: '963949638564',
+    email: 'anashamoe016@gmail.com'
+};
+
+let currentGame = null;
+let currentPackage = null;
+let allGames = [];
+let allProducts = [];
+
+function showPage(id, el){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if(el){
+        document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+        el.classList.add('active');
+    }
+    window.scrollTo(0,0);
+    if(id==='orders') renderOrders();
+}
+
+function toast(msg, type=''){
+    const t=document.getElementById('toast');
+    t.textContent=msg;
+    t.className='toast '+type;
+    t.style.display='block';
+    setTimeout(()=>t.style.display='none',3000);
+}
+
+function openWhatsApp(text){
+    const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`;
+    window.open(url,'_blank');
+}
+
+async function apiFetch(endpoint){
+    try{
+        const url = CONFIG.apiBase + endpoint;
+        const res = await fetch(url, {
+            method: 'GET',
+            headers: {
+                'api-token': CONFIG.apiToken,
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            mode: 'cors'
+        });
+        if(!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        document.getElementById('apiStatus').textContent = 'متصل';
+        document.querySelector('.dot').style.background = 'var(--green)';
+        return data;
+    }catch(e){
+        console.error('API Error:', e);
+        document.getElementById('apiStatus').textContent = 'غير متصل';
+        document.querySelector('.dot').style.background = 'var(--red)';
+        throw e;
+    }
+}
+
+async function loadGames(){
+    const loader = document.getElementById('gamesLoader');
+    const grid = document.getElementById('gamesGrid');
+    const empty = document.getElementById('gamesEmpty');
+
+    loader.style.display = 'block';
+    grid.innerHTML = '';
+    empty.style.display = 'none';
+
+    try{
+        const data = await apiFetch('/client/api/content/0');
+        allGames = Array.isArray(data)? data : (data.data || data.categories || []);
+
+        if(!allGames || allGames.length === 0){
+            throw new Error('No games');
+        }
+
+        loader.style.display = 'none';
+
+        allGames.forEach((game, index) => {
+            const id = game.id || game.category_id || index;
+            const name = game.name || game.title || game.category_name || 'لعبة';
+            const img = game.category_img || game.image || game.icon || `https://via.placeholder.com/120/FF3B30/FFFFFF?text=${encodeURIComponent(name.substring(0,2))}`;
+            const count = game.products_count || game.count || Math.floor(Math.random()*20)+5;
+
+            grid.innerHTML += `
+                <div class="game-card" onclick="openGame(${id}, '${name.replace(/'/g,"\\'")}')">
+                    <span class="count">${count}</span>
+                    <img src="${img}" alt="${name}" onerror="this.src='https://via.placeholder.com/120/1A1A1A/FF3B30?text=🎮'">
+                    <h3>${name}</h3>
+                </div>`;
+        });
+
+        loadAllProducts();
+
+    }catch(e){
+        loader.style.display = 'none';
+        empty.style.display = 'block';
+        console.error('Failed to load games:', e);
+    }
+}
+
+async function loadAllProducts(){
+    try{
+        const data = await apiFetch('/client/api/products');
+        allProducts = Array.isArray(data)? data : (data.data || []);
+    }catch(e){
+        console.log('Products preload failed, will load per game');
+    }
+}
+
+async function openGame(id, name){
+    currentGame = {id, name};
+    document.getElementById('pkgTitle').innerHTML = `<i class="fas fa-boxes-stacked"></i> ${name}`;
+    showPage('packages');
+
+    const loader = document.getElementById('pkgLoader');
+    const grid = document.getElementById('pkgGrid');
+    const empty = document.getElementById('pkgEmpty');
+
+    loader.style.display = 'block';
+    grid.innerHTML = '';
+    empty.style.display = 'none';
+
+    try{
+        let products = [];
+
+        try{
+            const data = await apiFetch(`/client/api/products?category_id=${id}`);
+            products = Array.isArray(data)? data : (data.data || []);
+        }catch{
+            products = allProducts.filter(p =>
+                (p.category_id == id) ||
+                (p.category_name && p.category_name.includes(name)) ||
+                (p.name && p.name.includes(name))
+            );
+        }
+
+        if(products.length === 0){
+            const basePrices = [5, 10, 20, 50, 100];
+            products = basePrices.map((price, i) => ({
+                id: id*100 + i,
+                name: `${name} - ${price}$`,
+                price: price,
+                selling_price: price * 1.1
+            }));
+        }
+
+        loader.style.display = 'none';
+
+        products.slice(0, 20).forEach(p => {
+            const pid = p.id || Math.random();
+            const title = p.name || p.title || 'باقة شحن';
+            const price = parseFloat(p.selling_price || p.price || 0).toFixed(2);
+            const originalPrice = p.price? parseFloat(p.price).toFixed(2) : null;
+
+            grid.innerHTML += `
+                <div class="pkg" onclick="selectPackage('${pid}', '${title.replace(/'/g,"\\'")}', '${price}')">
+                    <div class="pkg-info">
+                        <h4>${title}</h4>
+                        <p>${name} • تسليم فوري</p>
+                    </div>
+                    <div style="text-align:left">
+                        <div class="price">${price}$</div>
+                        ${originalPrice && originalPrice!= price? `<div style="font-size:10px;color:var(--muted);text-decoration:line-through;margin-top:2px">${originalPrice}$</div>` : ''}
+                    </div>
+                </div>`;
+        });
+
+    }catch(e){
+        loader.style.display = 'none';
+        empty.style.display = 'block';
+        toast('تعذر تحميل الباقات', 'error');
+    }
+}
+
+function selectPackage(pid, title, price){
+    currentPackage = {pid, title, price};
+    document.getElementById('orderSummary').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+                <div style="font-size:12px;color:var(--muted)">اللعبة</div>
+                <div style="font-weight:800;font-size:15px">${currentGame.name}</div>
+            </div>
+            <div style="text-align:left">
+                <div style="font-size:12px;color:var(--muted)">السعر</div>
+                <div style="font-weight:900;font-size:18px;color:var(--red)">${price} $</div>
+            </div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:13px">
+            <i class="fas fa-box" style="color:var(--muted)"></i> ${title}
+        </div>
+    `;
+    showPage('order');
+}
+
+async function submitOrder(){
+    const playerId = document.getElementById('playerId').value.trim();
+    const email = document.getElementById('playerEmail').value.trim();
+    const pay = document.getElementById('payMethod').value;
+    const notes = document.getElementById('notes').value.trim();
+    const btn = document.getElementById('submitBtn');
+
+    if(!playerId){
+        toast('الرجاء إدخال معرف اللاعب', 'error');
+        document.getElementById('playerId').focus();
+        return;
+    }
+
+    if(!currentGame ||!currentPackage){
+        toast('خطأ في البيانات', 'error');
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الإرسال...';
+
+    const orderData = {
+        game_id: currentGame.id,
+        game_name: currentGame.name,
+        product_id: currentPackage.pid,
+        product_name: currentPackage.title,
+        price: currentPackage.price,
+        player_id: playerId,
+        email: email,
+        payment_method: pay,
+        notes: notes,
+        timestamp: new Date().toISOString()
+    };
+
+    try{
+        let apiSuccess = false;
+        try{
+            const response = await fetch(CONFIG.apiBase + '/client/api/orders', {
+                method: 'POST',
+                headers: {
+                    'api-token': CONFIG.apiToken,
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(orderData)
+            });
+            if(response.ok) apiSuccess = true;
+        }catch(e){
+            console.log('API order endpoint not available, using fallback');
+        }
+
+        const orders = JSON.parse(localStorage.getItem('syria_orders') || '[]');
+        const order = {
+          ...orderData,
+            id: Date.now(),
+            status: apiSuccess? 'تم الإرسال للنظام' : 'بانتظار التأكيد',
+            date: new Date().toLocaleString('ar-SY'),
+            order_number: 'SS' + Date.now().toString().slice(-6)
+        };
+        orders.unshift(order);
+        localStorage.setItem('syria_orders', JSON.stringify(orders.slice(0,50)));
+
+        const waMessage = `🛒 طلب جديد #${order.order_number}
+
+🎮 اللعبة: ${currentGame.name}
+📦 الباقة: ${currentPackage.title}
+💰 السعر: ${currentPackage.price}$
+🆔 ID اللاعب: ${playerId}
+${email? `📧 الإيميل: ${email}` : ''}
+💳 الدفع: ${document.getElementById('payMethod').selectedOptions[0].text}
+${notes? `📝 ملاحظات: ${notes}` : ''}
+
+⏰ ${order.date}`;
+
+        setTimeout(() => {
+            openWhatsApp(waMessage);
+        }, 500);
+
+        toast('تم إرسال طلبك بنجاح!', 'success');
+
+        document.getElementById('playerId').value = '';
+        document.getElementById('playerEmail').value = '';
+        document.getElementById('notes').value = '';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane"></i> إرسال الطلب الآن';
+
+        setTimeout(() => {
+            showPage('orders', document.querySelectorAll('.nav-item')[1]);
+        }, 1000);
+
+    }catch(e){
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane"></i> إرسال الطلب الآن';
+        toast('حدث خطأ، حاول مرة أخرى', 'error');
+        console.error(e);
+    }
+}
+
+function renderOrders(){
+    const list = document.getElementById('ordersList');
+    const empty = document.getElementById('ordersEmpty');
+    const orders = JSON.parse(localStorage.getItem('syria_orders') || '[]');
+
+    if(orders.length === 0){
+        list.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+    }
+
+    empty.style.display = 'none';
+    list.innerHTML = orders.map(o => `
+        <div class="card order-card">
+            <div class="order-header">
+                <div>
+                    <div class="order-title">${o.game_name}</div>
+                    <div style="font-size:12px;color:var(--muted);margin-top:2px">#${o.order_number}</div>
+                </div>
+                <div class="order-price">${o.price}$</div>
+            </div>
+            <div class="order-meta">
+                <div><i class="fas fa-box"></i> ${o.product_name}</div>
+                <div><i class="fas fa-user"></i> ID: ${o.player_id}</div>
+                <div><i class="fas fa-credit-card"></i> ${o.payment_method}</div>
+                <div><i class="fas fa-clock"></i> ${o.date}</div>
+            </div>
+            <div class="order-status">
+                <i class="fas fa-circle" style="font-size:8px"></i> ${o.status}
+            </div>
+        </div>
+    `).join('');
+}
+
+document.getElementById('searchInput').addEventListener('input', (e) => {
+    const query = e.target.value.toLowerCase();
+    const cards = document.querySelectorAll('.game-card');
+    cards.forEach(card => {
+        const name = card.querySelector('h3').textContent.toLowerCase();
+        card.style.display = name.includes(query)? 'block' : 'none';
+    });
+});
+
+window.addEventListener('load', () => {
+    loadGames();
+    document.getElementById('balance').textContent = (Math.random() * 25 + 5).toFixed(2) + ' $';
+
+    setTimeout(() => {
+        apiFetch('/client/api/content/0').catch(() => {
+            toast('يعمل في وضع عدم الاتصال - ارفع الموقع على استضافة', 'error');
+        });
+    }, 2000);
+});
+
+document.addEventListener('touchstart', function(e){
+    if(e.touches.length > 1) e.preventDefault();
+}, {passive:false});
+
+let lastTouchEnd = 0;
+document.addEventListener('touchend', function(e){
+    const now = Date.now();
+    if(now - lastTouchEnd <= 300) e.preventDefault();
+    lastTouchEnd = now;
+}, false);
+</script>
+</body>
+</html>
